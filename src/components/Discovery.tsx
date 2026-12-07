@@ -425,31 +425,31 @@ export default function Discovery({
       )}
 
       {statusNotice && (
-        <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 font-medium flex items-center justify-between">
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-[#0b3b2b] font-medium flex items-center justify-between">
           <span>{statusNotice}</span>
-          <button onClick={() => setStatusNotice(null)} className="text-blue-700 font-bold">Dismiss</button>
+          <button onClick={() => setStatusNotice(null)} className="text-emerald-800 font-bold">Dismiss</button>
         </div>
       )}
 
       {/* Smart Shopping Budget Manager Strip */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 flex-1">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-bold text-zinc-900">Smart Shopping Budget Manager</h3>
+              <Wallet className="w-4 h-4 text-emerald-700" />
+              <h3 className="text-sm font-bold text-[#0b3b2b]">Smart Shopping Budget Manager</h3>
             </div>
-            <div className="text-xs font-mono tabular-nums text-zinc-700">
-              <span className={overBudget ? "text-rose-600 font-bold" : "font-bold"}>
+            <div className="text-xs font-mono tabular-nums text-slate-700">
+              <span className={overBudget ? "text-rose-600 font-bold" : "font-bold text-[#0b3b2b]"}>
                 ZK {totalProjectedSpend.toFixed(0)}
               </span>
-              <span className="text-zinc-400"> / ZK {budget.monthlyLimit.toFixed(0)}</span>
+              <span className="text-slate-400"> / ZK {budget.monthlyLimit.toFixed(0)}</span>
             </div>
           </div>
-          <div className="w-full h-2 bg-zinc-100 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-[#eef1f3] rounded-full overflow-hidden">
             <div
               className={`h-full transition-all duration-300 ${
-                overBudget ? "bg-rose-600" : nearBudget ? "bg-amber-500" : "bg-blue-600"
+                overBudget ? "bg-rose-600" : nearBudget ? "bg-amber-500" : "bg-emerald-600"
               }`}
               style={{ width: `${budgetPct}%` }}
             />
@@ -460,7 +460,7 @@ export default function Discovery({
               Budget exceeded by ZK {(totalProjectedSpend - budget.monthlyLimit).toFixed(0)}. Consider Clearance deals, Group Buying, or Compare Offers for cheaper sellers.
             </p>
           ) : (
-            <p className="text-xs text-zinc-500 tabular-nums">
+            <p className="text-xs text-slate-500 tabular-nums">
               ZK {(budget.monthlyLimit - totalProjectedSpend).toFixed(0)} remaining ({cartTotal > 0 ? `includes ZK ${cartTotal.toFixed(0)} in cart` : "on track"})
             </p>
           )}
@@ -474,9 +474,9 @@ export default function Discovery({
                 min={50}
                 value={budgetInput}
                 onChange={(e) => setBudgetInput(e.target.value)}
-                className="w-28 px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-mono tabular-nums outline-none"
+                className="w-28 px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-mono tabular-nums outline-none focus:ring-2 focus:ring-emerald-600"
               />
-              <button type="submit" className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">
+              <button type="submit" className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
                 Save
               </button>
             </form>
@@ -487,7 +487,7 @@ export default function Discovery({
                 setBudgetInput(String(budget.monthlyLimit));
                 setEditingBudget(true);
               }}
-              className="px-3.5 py-2 border border-zinc-200 hover:bg-zinc-50 text-zinc-700 text-xs font-semibold rounded-xl transition whitespace-nowrap"
+              className="px-3.5 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl transition whitespace-nowrap"
             >
               Set Budget
             </button>
@@ -496,23 +496,23 @@ export default function Discovery({
       </div>
 
       {/* Search, Local-Language Voice & Visual Search Bar */}
-      <div className="bg-white p-5 rounded-2xl border border-zinc-200 space-y-4" id="filters_card_container">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4" id="filters_card_container">
         <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               placeholder="Ask in natural language, e.g. 'smartphone with good camera under K2,500' or 'fertilizer'"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-24 py-3 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none text-zinc-900 text-sm"
+              className="w-full pl-10 pr-24 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none text-slate-900 text-sm"
             />
             <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
               <button
                 type="button"
                 onClick={startVoiceSearch}
                 className={`p-2 rounded-lg transition ${
-                  isListening ? "bg-rose-600 text-white" : "text-zinc-500 hover:bg-zinc-100"
+                  isListening ? "bg-rose-600 text-white" : "text-slate-500 hover:bg-slate-100"
                 }`}
                 title="Voice shopping in local Zambian languages"
               >
@@ -522,7 +522,7 @@ export default function Discovery({
                 type="button"
                 onClick={() => setShowVisualSearch(!showVisualSearch)}
                 className={`p-2 rounded-lg transition ${
-                  showVisualSearch ? "bg-blue-50 text-blue-700" : "text-zinc-500 hover:bg-zinc-100"
+                  showVisualSearch ? "bg-amber-50 text-amber-700" : "text-slate-500 hover:bg-slate-100"
                 }`}
                 title="Search by product photograph"
               >
@@ -535,7 +535,7 @@ export default function Discovery({
             <select
               value={voiceLang}
               onChange={(e) => setVoiceLang(e.target.value as LocalLanguage)}
-              className="px-3 py-3 border border-zinc-200 bg-white rounded-xl text-xs font-semibold text-zinc-700 outline-none"
+              className="px-3 py-3 border border-slate-200 bg-white rounded-xl text-xs font-semibold text-slate-700 outline-none"
               aria-label="Voice language"
             >
               {LANGUAGE_OPTIONS.map(l => (
@@ -544,7 +544,7 @@ export default function Discovery({
             </select>
             <button
               type="submit"
-              className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm transition whitespace-nowrap"
+              className="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition whitespace-nowrap"
             >
               Search
             </button>
@@ -553,7 +553,7 @@ export default function Discovery({
 
         {/* Quick Local-Language Voice Phrases */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-zinc-500 font-medium">Try voice phrase:</span>
+          <span className="text-slate-500 font-medium">Try voice phrase:</span>
           {LANGUAGE_OPTIONS.map(l => (
             <button
               key={l.code}
@@ -562,7 +562,7 @@ export default function Discovery({
                 setVoiceLang(l.code);
                 runVoiceInterpretation(l.sample, l.code);
               }}
-              className="px-2.5 py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-lg text-xs font-medium transition whitespace-nowrap"
+              className="px-2.5 py-1 bg-[#eef1f3] hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition whitespace-nowrap"
             >
               {l.label}: "{l.sample.slice(0, 28)}..."
             </button>
@@ -570,12 +570,12 @@ export default function Discovery({
         </div>
 
         {voiceBanner && (
-          <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-950 flex items-start justify-between gap-3">
+          <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-[#0b3b2b] flex items-start justify-between gap-3">
             <div className="space-y-0.5">
               <p className="font-bold">Voice Assistant ({LANGUAGE_OPTIONS.find(l => l.code === voiceLang)?.label})</p>
-              <p>{voiceBanner.reply} <span className="text-zinc-600">({voiceBanner.intent})</span></p>
+              <p>{voiceBanner.reply} <span className="text-slate-600">({voiceBanner.intent})</span></p>
             </div>
-            <button onClick={() => setVoiceBanner(null)} className="text-zinc-500 hover:text-zinc-800">
+            <button onClick={() => setVoiceBanner(null)} className="text-slate-500 hover:text-slate-800">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -583,19 +583,19 @@ export default function Discovery({
 
         {/* Multimodal Image Search Panel */}
         {showVisualSearch && (
-          <div className="bg-[#1e2127] text-zinc-100 p-5 rounded-xl space-y-4">
+          <div className="bg-[#0b3b2b] border border-[#165741] text-white p-5 rounded-xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold">
-                <Camera className="w-4 h-4 text-blue-400" />
+                <Camera className="w-4 h-4 text-amber-300" />
                 <span>AI Product Image Search</span>
               </div>
-              <button onClick={() => setShowVisualSearch(false)} className="text-zinc-400 hover:text-white">
+              <button onClick={() => setShowVisualSearch(false)} className="text-emerald-100/70 hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 border border-dashed border-[#353a46] rounded-xl flex flex-col items-center justify-center text-center space-y-3 bg-[#16181d]">
+              <div className="p-5 border border-dashed border-[#1c6b50] rounded-xl flex flex-col items-center justify-center text-center space-y-3 bg-[#082d21]">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -605,32 +605,32 @@ export default function Discovery({
                 />
                 {visualScanning ? (
                   <>
-                    <RefreshCw className="w-6 h-6 text-blue-400 animate-spin" />
-                    <p className="text-xs text-blue-300">Analyzing product photo with AI vision...</p>
+                    <RefreshCw className="w-6 h-6 text-amber-300 animate-spin" />
+                    <p className="text-xs text-amber-200">Analyzing product photo with AI vision...</p>
                   </>
                 ) : (
                   <>
-                    <Upload className="w-7 h-7 text-zinc-400" />
+                    <Upload className="w-7 h-7 text-amber-300" />
                     <div className="space-y-1">
                       <p className="text-xs font-semibold text-white">Upload or Take a Product Photo</p>
-                      <p className="text-[11px] text-zinc-400">Matches similar products and compares local seller prices</p>
+                      <p className="text-[11px] text-emerald-100/70">Matches similar products and compares local seller prices</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg"
+                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition"
                     >
                       Choose Photo
                     </button>
                   </>
                 )}
                 {visualResultDesc && (
-                  <p className="text-xs text-blue-300 pt-1">{visualResultDesc}</p>
+                  <p className="text-xs text-amber-300 pt-1">{visualResultDesc}</p>
                 )}
               </div>
 
               <div className="space-y-2.5">
-                <p className="text-xs text-zinc-400 font-medium">Or test with a sample photo:</p>
+                <p className="text-xs text-emerald-100/80 font-medium">Or test with a sample photo:</p>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { label: "50kg Fertilizer Bag", kw: "Fertilizer bag maize" },
@@ -642,7 +642,7 @@ export default function Discovery({
                       key={item.label}
                       type="button"
                       onClick={() => triggerSampleVisualScan(item.kw)}
-                      className="p-3 bg-[#242830] hover:bg-[#2d323c] border border-[#353a46] rounded-xl text-left text-xs font-semibold text-zinc-100 transition"
+                      className="p-3 bg-[#124e39] hover:bg-[#165741] border border-[#1c6b50] rounded-xl text-left text-xs font-semibold text-white transition"
                     >
                       {item.label}
                     </button>
@@ -654,8 +654,8 @@ export default function Discovery({
         )}
 
         {/* Marketplace Mode Tabs & Location/Category Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-100">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#eef1f3] rounded-xl">
             {[
               { id: "all", label: "All Items" },
               { id: "new", label: "Buy New" },
@@ -671,8 +671,8 @@ export default function Discovery({
                 onClick={() => setListingFilter(tab.id as any)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
                   listingFilter === tab.id
-                    ? "bg-white text-zinc-900 shadow-xs"
-                    : "text-zinc-600 hover:text-zinc-900"
+                    ? "bg-white text-[#0b3b2b] shadow-xs"
+                    : "text-slate-600 hover:text-[#0b3b2b]"
                 }`}
               >
                 {tab.label}
@@ -685,9 +685,9 @@ export default function Discovery({
               <button
                 type="button"
                 onClick={() => setShowResellModal(true)}
-                className="px-3 py-1.5 bg-[#1e2127] hover:bg-[#2a2e37] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 whitespace-nowrap"
+                className="px-3 py-1.5 bg-[#0b3b2b] hover:bg-[#124e39] text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 whitespace-nowrap transition"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 text-amber-300" />
                 List Pre-Owned Item
               </button>
             )}
@@ -695,7 +695,7 @@ export default function Discovery({
             <select
               value={filterLocation}
               onChange={(e) => setFilterLocation(e.target.value)}
-              className="px-3 py-1.5 border border-zinc-200 bg-white rounded-lg text-xs font-medium text-zinc-700 outline-none"
+              className="px-3 py-1.5 border border-slate-200 bg-white rounded-lg text-xs font-medium text-slate-700 outline-none"
             >
               <option value="">All Districts</option>
               {LOCATIONS.map(loc => (
@@ -706,7 +706,7 @@ export default function Discovery({
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="px-3 py-1.5 border border-zinc-200 bg-white rounded-lg text-xs font-medium text-zinc-700 outline-none"
+              className="px-3 py-1.5 border border-slate-200 bg-white rounded-lg text-xs font-medium text-slate-700 outline-none"
             >
               <option value="">All Categories</option>
               {CATEGORIES.map(cat => (
@@ -721,49 +721,49 @@ export default function Discovery({
       {listingFilter === "nearby" ? (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-zinc-900">
+            <h3 className="text-base font-bold text-[#0b3b2b]">
               Nearby Verified Shops in {filterLocation || customerLocation}
             </h3>
-            <span className="text-xs text-zinc-500">Pickup ready in 15 mins or local rider delivery</span>
+            <span className="text-xs text-slate-500">Pickup ready in 15 mins or local rider delivery</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {nearbyShops.map(shop => (
-              <div key={shop.traderId} className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+              <div key={shop.traderId} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h4 className="text-base font-bold text-zinc-900">{shop.businessName}</h4>
-                    <p className="text-xs text-zinc-500 mt-0.5">
-                      {shop.location} · {shop.distanceKm} km away · Trust {shop.trustScore}/100
+                    <h4 className="text-base font-bold text-[#0b3b2b]">{shop.businessName}</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {shop.location} · {shop.distanceKm} km away · Trust <span className="font-semibold text-amber-700">{shop.trustScore}/100</span>
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onOpenChat(shop.traderId)}
-                    className="px-3 py-1.5 border border-zinc-200 rounded-lg text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                    className="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     Message Shop
                   </button>
                 </div>
 
-                <div className="divide-y divide-zinc-100">
+                <div className="divide-y divide-slate-100">
                   {(shop.products || []).slice(0, 3).map((p: Product) => (
                     <div key={p.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                       <div className="min-w-0">
-                        <p className="font-semibold text-zinc-800 truncate">{p.name}</p>
-                        <p className="text-zinc-500 tabular-nums">
+                        <p className="font-semibold text-slate-800 truncate">{p.name}</p>
+                        <p className="text-slate-500 tabular-nums">
                           {p.stockQty || 10} in stock · Pickup Ready
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono font-bold text-zinc-900 tabular-nums">ZK {p.price.toFixed(0)}</span>
+                        <span className="font-mono font-bold text-[#0b3b2b] tabular-nums">ZK {p.price.toFixed(0)}</span>
                         <button
                           type="button"
                           onClick={() => {
                             onAddToCart(p);
                             setStatusNotice(`Added "${p.name}" from ${shop.businessName} to cart.`);
                           }}
-                          className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold"
+                          className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition"
                         >
                           Add
                         </button>
@@ -776,12 +776,12 @@ export default function Discovery({
           </div>
         </div>
       ) : loading ? (
-        <div className="p-16 text-center text-zinc-500 text-sm">Loading marketplace listings...</div>
+        <div className="p-16 text-center text-slate-500 text-sm">Loading marketplace listings...</div>
       ) : products.length === 0 ? (
-        <div className="bg-white p-12 rounded-2xl text-center border border-zinc-200 space-y-2">
-          <Store className="w-10 h-10 mx-auto text-zinc-300" />
-          <p className="text-base font-semibold text-zinc-700">No matching listings found</p>
-          <p className="text-xs text-zinc-500">Try clearing filters or switching to All Items.</p>
+        <div className="bg-white p-12 rounded-2xl text-center border border-slate-200 space-y-2">
+          <Store className="w-10 h-10 mx-auto text-slate-300" />
+          <p className="text-base font-semibold text-slate-700">No matching listings found</p>
+          <p className="text-xs text-slate-500">Try clearing filters or switching to All Items.</p>
         </div>
       ) : (
         /* Product Listings Grid */
@@ -796,11 +796,11 @@ export default function Discovery({
             return (
               <div
                 key={product.id}
-                className="bg-white rounded-2xl border border-zinc-200 hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col justify-between group"
+                className="bg-white rounded-2xl border border-slate-200 hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col justify-between group"
                 id={`product_card_${product.id}`}
               >
                 <div>
-                  <div className="h-48 bg-zinc-100 relative overflow-hidden">
+                  <div className="h-48 bg-[#eef1f3] relative overflow-hidden">
                     <img
                       src={resolveProductImage(product.imageUrl, product.category)}
                       alt={product.name}
@@ -810,7 +810,7 @@ export default function Discovery({
                     <button
                       type="button"
                       onClick={() => toggleWishlist(product.id)}
-                      className="absolute top-3 right-3 bg-white/95 hover:bg-white text-zinc-600 hover:text-rose-600 p-2 rounded-full shadow-sm transition"
+                      className="absolute top-3 right-3 bg-white/95 hover:bg-white text-slate-600 hover:text-rose-600 p-2 rounded-full shadow-sm transition"
                       title={isWished ? "Remove from wishlist" : "Save to wishlist"}
                     >
                       <Heart className={`w-4 h-4 ${isWished ? "fill-rose-500 text-rose-500" : ""}`} />
@@ -819,14 +819,14 @@ export default function Discovery({
 
                   <div className="p-5 space-y-3">
                     {/* Unboxed Clean Metadata Line */}
-                    <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                       <span className="truncate">
                         {modeLabel(product.listingType)} · {product.category} · {product.location}
                       </span>
                       <button
                         type="button"
                         onClick={() => openReviews(product)}
-                        className="flex items-center gap-1 text-zinc-700 hover:text-blue-700 font-semibold shrink-0"
+                        className="flex items-center gap-1 text-slate-700 hover:text-amber-700 font-semibold shrink-0"
                         title="View reviews & AI sentiment"
                       >
                         <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
@@ -835,42 +835,42 @@ export default function Discovery({
                     </div>
 
                     <div className="space-y-1">
-                      <h4 className="font-bold text-zinc-900 text-base leading-snug line-clamp-2">
+                      <h4 className="font-bold text-[#0b3b2b] text-base leading-snug line-clamp-2">
                         {product.name}
                       </h4>
 
                       <div className="flex items-baseline justify-between pt-1">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-lg font-extrabold text-zinc-900 font-mono tabular-nums">
+                          <span className="text-lg font-extrabold text-slate-900 font-mono tabular-nums">
                             ZK {product.price.toFixed(2)}
                             {product.listingType === "rent" ? "/day" : ""}
                           </span>
                           {discountPct > 0 && (
-                            <span className="text-xs text-zinc-400 line-through font-mono tabular-nums">
+                            <span className="text-xs text-slate-400 line-through font-mono tabular-nums">
                               ZK {product.originalPrice?.toFixed(0)}
                             </span>
                           )}
                         </div>
                         {discountPct > 0 && (
-                          <span className="text-xs font-semibold text-blue-700 tabular-nums">
+                          <span className="text-xs font-semibold text-amber-700 tabular-nums">
                             {discountPct}% off
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                       {product.description}
                     </p>
 
                     {/* Contextual Mode Details (Clean unboxed text) */}
-                    <div className="text-xs text-zinc-500 space-y-1 pt-1 border-t border-zinc-100">
+                    <div className="text-xs text-slate-500 space-y-1 pt-1 border-t border-slate-100">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-zinc-800 truncate">{product.businessName}</span>
+                        <span className="font-semibold text-slate-800 truncate">{product.businessName}</span>
                         <button
                           type="button"
                           onClick={() => setTrustModalProfile(trust)}
-                          className="flex items-center gap-1 text-blue-700 hover:underline font-semibold shrink-0"
+                          className="flex items-center gap-1 text-emerald-700 hover:underline font-semibold shrink-0"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           <span className="tabular-nums">Trust {trust.trustScore}</span>
@@ -878,7 +878,7 @@ export default function Discovery({
                       </div>
 
                       {product.listingType === "farm_direct" && product.harvestDate && (
-                        <p className="text-blue-700 font-medium">
+                        <p className="text-emerald-700 font-medium">
                           {product.harvestDate}{product.minBulkQty ? ` · Bulk min ${product.minBulkQty}` : ""}
                         </p>
                       )}
@@ -888,17 +888,17 @@ export default function Discovery({
                         </p>
                       )}
                       {product.listingType === "rent" && product.rentalDeposit && (
-                        <p className="text-zinc-600">
+                        <p className="text-slate-600">
                           Refundable deposit: ZK {product.rentalDeposit}
                         </p>
                       )}
                       {product.listingType === "resell" && product.conditionGrade && (
-                        <p className="text-zinc-600">
+                        <p className="text-slate-600">
                           Condition: {product.conditionGrade}
                         </p>
                       )}
                       {product.groupBuy?.enabled && (
-                        <p className="text-blue-700 font-medium tabular-nums">
+                        <p className="text-amber-700 font-medium tabular-nums">
                           Group Buy ({product.groupBuy.targetBuyers}+ buyers): ZK {product.groupBuy.discountedPrice}
                         </p>
                       )}
@@ -907,32 +907,32 @@ export default function Discovery({
                 </div>
 
                 {/* Card Actions */}
-                <div className="px-5 pb-5 pt-3 border-t border-zinc-100 space-y-2 bg-zinc-50/50">
+                <div className="px-5 pb-5 pt-3 border-t border-slate-100 space-y-2 bg-slate-50/70">
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => setCompareProduct(product)}
-                      className="py-2 px-2 bg-white border border-zinc-200 hover:border-zinc-300 text-zinc-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap"
+                      className="py-2 px-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap"
                       title="Compare seller prices & negotiate"
                     >
-                      <Scale className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <Scale className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                       Compare
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewProduct(product)}
-                      className="py-2 px-2 bg-white border border-zinc-200 hover:border-zinc-300 text-zinc-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap"
+                      className="py-2 px-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap"
                       title="Virtual Camera Preview"
                     >
-                      <Eye className="w-3.5 h-3.5 text-zinc-600 shrink-0" />
+                      <Eye className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                       Preview
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenChat(product.userId)}
-                      className="py-2 px-2 bg-white border border-zinc-200 hover:border-zinc-300 text-zinc-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap"
+                      className="py-2 px-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-semibold rounded-lg text-xs flex items-center justify-center gap-1 transition whitespace-nowrap"
                     >
-                      <MessageSquare className="w-3.5 h-3.5 text-zinc-600 shrink-0" />
+                      <MessageSquare className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                       Chat
                     </button>
                   </div>
@@ -943,7 +943,7 @@ export default function Discovery({
                       onAddToCart(product);
                       setStatusNotice(`Added "${product.name}" to your cart.`);
                     }}
-                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition"
+                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition"
                   >
                     <ShoppingCart className="w-4 h-4" />
                     {product.listingType === "rent"
@@ -1002,29 +1002,29 @@ export default function Discovery({
 
       {/* Reviews & AI Sentiment Drawer */}
       {selectedProductForReviews && (
-        <div className="fixed inset-0 bg-[#1e2127]/65 z-50 flex justify-end">
+        <div className="fixed inset-0 bg-[#0b3b2b]/65 z-50 flex justify-end">
           <div className="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden">
-            <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div>
-                <h3 className="text-base font-bold text-zinc-900 line-clamp-1">{selectedProductForReviews.name}</h3>
-                <p className="text-xs text-zinc-500">Verified buyer reviews & AI sentiment consensus</p>
+                <h3 className="text-base font-bold text-[#0b3b2b] line-clamp-1">{selectedProductForReviews.name}</h3>
+                <p className="text-xs text-slate-500">Verified buyer reviews & AI sentiment consensus</p>
               </div>
-              <button onClick={() => setSelectedProductForReviews(null)} className="p-1.5 text-zinc-400 hover:text-zinc-700">
+              <button onClick={() => setSelectedProductForReviews(null)} className="p-1.5 text-slate-400 hover:text-slate-700">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
-              <div className="bg-zinc-50 border border-zinc-200 p-4 rounded-xl space-y-3">
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-900">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#0b3b2b]">
+                    <Sparkles className="w-4 h-4 text-amber-600" />
                     <span>AI Review Summary</span>
                   </div>
                   <button
                     onClick={runAiReviewAnalysis}
                     disabled={analyzingReviews}
-                    className="text-xs bg-[#1e2127] hover:bg-[#2a2e37] text-white font-semibold py-1.5 px-3 rounded-lg transition disabled:opacity-50"
+                    className="text-xs bg-[#0b3b2b] hover:bg-[#124e39] text-white font-semibold py-1.5 px-3 rounded-lg transition disabled:opacity-50"
                   >
                     {analyzingReviews ? "Analyzing..." : "Summarize"}
                   </button>
@@ -1032,17 +1032,17 @@ export default function Discovery({
 
                 {aiReviewSummary && (
                   <div className="space-y-3 text-xs">
-                    <p className="text-zinc-700 leading-relaxed">{aiReviewSummary.summary}</p>
+                    <p className="text-slate-700 leading-relaxed">{aiReviewSummary.summary}</p>
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="p-2.5 bg-white border border-zinc-200 rounded-lg">
-                        <p className="font-bold text-blue-700 mb-1">Highlights</p>
-                        <ul className="list-disc pl-4 space-y-0.5 text-zinc-600">
+                      <div className="p-2.5 bg-white border border-slate-200 rounded-lg">
+                        <p className="font-bold text-emerald-700 mb-1">Highlights</p>
+                        <ul className="list-disc pl-4 space-y-0.5 text-slate-600">
                           {aiReviewSummary.pros?.map((p: string, i: number) => <li key={i}>{p}</li>)}
                         </ul>
                       </div>
-                      <div className="p-2.5 bg-white border border-zinc-200 rounded-lg">
+                      <div className="p-2.5 bg-white border border-slate-200 rounded-lg">
                         <p className="font-bold text-amber-700 mb-1">Watchouts</p>
-                        <ul className="list-disc pl-4 space-y-0.5 text-zinc-600">
+                        <ul className="list-disc pl-4 space-y-0.5 text-slate-600">
                           {aiReviewSummary.cons?.map((c: string, i: number) => <li key={i}>{c}</li>)}
                         </ul>
                       </div>
@@ -1052,32 +1052,32 @@ export default function Discovery({
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-bold text-zinc-700">Customer Reviews ({reviewsList.length})</h4>
+                <h4 className="text-xs font-bold text-slate-700">Customer Reviews ({reviewsList.length})</h4>
                 {reviewsList.length === 0 ? (
-                  <p className="text-xs text-zinc-400 text-center py-6">No reviews yet. Share your experience below.</p>
+                  <p className="text-xs text-slate-400 text-center py-6">No reviews yet. Share your experience below.</p>
                 ) : (
                   reviewsList.map(rev => (
-                    <div key={rev.id} className="p-3.5 bg-zinc-50 border border-zinc-200 rounded-xl space-y-1.5 text-xs">
+                    <div key={rev.id} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-zinc-900">{rev.customerName}</span>
-                        <span className="text-zinc-500">
+                        <span className="font-bold text-slate-900">{rev.customerName}</span>
+                        <span className="text-slate-500">
                           {rev.rating}/5 · {rev.sentiment}
                         </span>
                       </div>
-                      <p className="text-zinc-700 leading-relaxed">{rev.comment}</p>
+                      <p className="text-slate-700 leading-relaxed">{rev.comment}</p>
                     </div>
                   ))
                 )}
               </div>
             </div>
 
-            <form onSubmit={submitReview} className="p-5 border-t border-zinc-200 bg-zinc-50 space-y-3">
+            <form onSubmit={submitReview} className="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-zinc-700">Your Rating</span>
+                <span className="font-semibold text-slate-700">Your Rating</span>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map(s => (
                     <button key={s} type="button" onClick={() => setNewRating(s)} className="p-0.5">
-                      <Star className={`w-5 h-5 ${newRating >= s ? "fill-amber-400 text-amber-400" : "text-zinc-300"}`} />
+                      <Star className={`w-5 h-5 ${newRating >= s ? "fill-amber-400 text-amber-400" : "text-slate-300"}`} />
                     </button>
                   ))}
                 </div>
@@ -1089,12 +1089,12 @@ export default function Discovery({
                   placeholder="Write a review..."
                   value={newComment}
                   onChange={e => setNewComment(e.target.value)}
-                  className="flex-1 bg-white border border-zinc-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-600"
+                  className="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-emerald-600"
                 />
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Post

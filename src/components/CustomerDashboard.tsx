@@ -135,26 +135,26 @@ export default function CustomerDashboard({
   return (
     <div className="space-y-8 pb-12" id="customer_dashboard_view">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-900 tracking-tight">Orders, Negotiations & Bridge Rewards</h2>
-        <p className="text-sm text-zinc-600 mt-1">
+        <h2 className="text-2xl font-bold text-[#0b3b2b] tracking-tight">Orders, Negotiations & Bridge Rewards</h2>
+        <p className="text-sm text-slate-600 mt-1">
           Track live rider deliveries with your 4-digit PIN, manage price offers, and redeem Bridge Points.
         </p>
       </div>
 
       {notice && (
-        <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 font-medium flex items-center justify-between gap-3">
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-[#0b3b2b] font-medium flex items-center justify-between gap-3">
           <span>{notice}</span>
           <div className="flex items-center gap-3 shrink-0">
             {onOpenCart && (
               <button
                 type="button"
                 onClick={onOpenCart}
-                className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg"
+                className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg"
               >
                 Open Cart
               </button>
             )}
-            <button type="button" onClick={() => setNotice(null)} className="font-bold text-blue-700">
+            <button type="button" onClick={() => setNotice(null)} className="font-bold text-emerald-800">
               Dismiss
             </button>
           </div>
@@ -162,23 +162,23 @@ export default function CustomerDashboard({
       )}
 
       {/* Shopping Rewards & Challenges */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-blue-50 text-blue-700 rounded-xl">
+            <div className="p-2.5 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-zinc-900">SmartBridge Rewards & Challenges</h3>
-              <p className="text-xs text-zinc-500">
-                Tier: {rewards.tier} · Redeem 10 pts = ZK 1 discount at checkout
+              <h3 className="text-base font-bold text-[#0b3b2b]">SmartBridge Rewards & Challenges</h3>
+              <p className="text-xs text-slate-500">
+                Tier: <span className="font-semibold text-amber-700">{rewards.tier}</span> · Redeem 10 pts = ZK 1 discount at checkout
               </p>
             </div>
           </div>
 
           <div className="text-left sm:text-right">
-            <span className="text-2xl font-extrabold text-blue-700 font-mono tabular-nums">{rewards.points} pts</span>
-            <span className="text-xs text-zinc-500 block tabular-nums">
+            <span className="text-2xl font-extrabold text-amber-700 font-mono tabular-nums">{rewards.points} pts</span>
+            <span className="text-xs text-slate-500 block tabular-nums">
               Worth ZK {Math.floor(rewards.points / 10)} in discounts
             </span>
           </div>
@@ -188,30 +188,30 @@ export default function CustomerDashboard({
           {challenges.map(ch => {
             const ready = ch.progress >= ch.target && !ch.claimed;
             return (
-              <div key={ch.id} className="p-4 bg-zinc-50 border border-zinc-200 rounded-xl flex flex-col justify-between space-y-3">
+              <div key={ch.id} className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex flex-col justify-between space-y-3">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-zinc-900">{ch.title}</span>
-                    <span className="font-mono font-bold text-blue-700 tabular-nums">+{ch.points} pts</span>
+                    <span className="font-bold text-slate-900">{ch.title}</span>
+                    <span className="font-mono font-bold text-amber-700 tabular-nums">+{ch.points} pts</span>
                   </div>
-                  <p className="text-xs text-zinc-600">{ch.desc}</p>
+                  <p className="text-xs text-slate-600">{ch.desc}</p>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-200/70 text-xs">
-                  <span className="font-mono text-zinc-500 tabular-nums">
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 text-xs">
+                  <span className="font-mono text-slate-500 tabular-nums">
                     Progress: {ch.progress}/{ch.target}
                   </span>
                   {ch.claimed ? (
-                    <span className="text-blue-700 font-semibold">Claimed</span>
+                    <span className="text-emerald-700 font-semibold">Claimed</span>
                   ) : ready ? (
                     <button
                       type="button"
                       onClick={() => handleClaimChallenge(ch)}
-                      className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg"
+                      className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition"
                     >
                       Claim Points
                     </button>
                   ) : (
-                    <span className="text-zinc-400">In Progress</span>
+                    <span className="text-slate-400">In Progress</span>
                   )}
                 </div>
               </div>
@@ -231,8 +231,8 @@ export default function CustomerDashboard({
             {queuedOrders.map(q => (
               <div key={q.localId} className="p-3 bg-white border border-amber-200 rounded-xl flex items-center justify-between text-xs">
                 <div>
-                  <p className="font-bold text-zinc-900">{q.items.map(i => `${i.productName} x${i.quantity}`).join(", ")}</p>
-                  <p className="text-zinc-500">{q.customerLocation} · {q.paymentMethod}</p>
+                  <p className="font-bold text-[#0b3b2b]">{q.items.map(i => `${i.productName} x${i.quantity}`).join(", ")}</p>
+                  <p className="text-slate-500">{q.customerLocation} · {q.paymentMethod}</p>
                 </div>
                 <span className="font-mono font-bold text-amber-800 tabular-nums">ZK {q.totalAmount.toFixed(2)} (Waiting Sync)</span>
               </div>
@@ -243,26 +243,26 @@ export default function CustomerDashboard({
 
       {/* Active Price Negotiations */}
       {negotiations.length > 0 && (
-        <div className="bg-white border border-zinc-200 rounded-2xl p-6 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Scale className="w-4 h-4 text-blue-600" />
-            <h3 className="text-base font-bold text-zinc-900">My Price Negotiations ({negotiations.length})</h3>
+            <Scale className="w-4 h-4 text-emerald-700" />
+            <h3 className="text-base font-bold text-[#0b3b2b]">My Price Negotiations ({negotiations.length})</h3>
           </div>
-          <div className="divide-y divide-zinc-100">
+          <div className="divide-y divide-slate-100">
             {negotiations.map(neg => (
               <div key={neg.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="space-y-0.5">
-                  <p className="font-bold text-zinc-900">{neg.productName}</p>
-                  <p className="text-zinc-500">
+                  <p className="font-bold text-slate-900">{neg.productName}</p>
+                  <p className="text-slate-500">
                     {neg.businessName} · Listed ZK {neg.listedPrice} · Your Offer ZK {neg.offerPrice}
                     {neg.counterPrice ? ` · Counter ZK ${neg.counterPrice}` : ""}
                   </p>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <span className={`font-semibold ${
-                    neg.status === "Accepted" ? "text-blue-700" :
+                    neg.status === "Accepted" ? "text-emerald-700" :
                     neg.status === "Countered" ? "text-amber-700" :
-                    neg.status === "Declined" ? "text-rose-600" : "text-zinc-600"
+                    neg.status === "Declined" ? "text-rose-600" : "text-slate-600"
                   }`}>
                     {neg.status}
                   </span>
@@ -270,7 +270,7 @@ export default function CustomerDashboard({
                     <button
                       type="button"
                       onClick={() => handleAcceptCounter(neg)}
-                      className="px-3 py-1.5 bg-[#1e2127] hover:bg-[#2a2e37] text-white rounded-lg font-semibold"
+                      className="px-3 py-1.5 bg-[#0b3b2b] hover:bg-[#124e39] text-white rounded-lg font-semibold transition"
                     >
                       Accept ZK {neg.counterPrice}
                     </button>
@@ -289,7 +289,7 @@ export default function CustomerDashboard({
                         description: "Negotiated offer price",
                         category: "Negotiated"
                       })}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-1"
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold flex items-center gap-1 transition"
                     >
                       <ShoppingCart className="w-3.5 h-3.5" />
                       Buy at ZK {neg.offerPrice}
@@ -306,19 +306,19 @@ export default function CustomerDashboard({
       {!loading && orders.some(o => o.status !== "Delivered") && (
         <div className="space-y-4" id="orders_list_wrapper">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-zinc-900">Active Delivery Tracking</h3>
-            <span className="text-xs text-zinc-500">Live rider status & 4-digit delivery PIN</span>
+            <h3 className="text-base font-bold text-[#0b3b2b]">Active Delivery Tracking</h3>
+            <span className="text-xs text-slate-500">Live rider status & 4-digit delivery PIN</span>
           </div>
           {orders.filter(o => o.status !== "Delivered").map(order => {
             const currentStep = getStatusStep(order.status);
             return (
-              <div key={order.id} className="bg-white rounded-2xl border border-zinc-200 overflow-hidden" id={`customer_order_${order.id}`}>
-                <div className="p-5 bg-zinc-50 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div key={order.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden" id={`customer_order_${order.id}`}>
+                <div className="p-5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-xs text-zinc-500 flex-wrap">
-                      <span className="font-mono font-bold text-zinc-700">{order.id}</span>
+                    <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+                      <span className="font-mono font-bold text-slate-700">{order.id}</span>
                       <span>·</span>
-                      <span className="font-semibold text-zinc-900">{order.businessName}</span>
+                      <span className="font-semibold text-slate-900">{order.businessName}</span>
                       <span>·</span>
                       <span>ETA {order.predictedDeliveryMins || 22} mins</span>
                       {order.riderName && (
@@ -328,28 +328,28 @@ export default function CustomerDashboard({
                         </>
                       )}
                     </div>
-                    <p className="text-lg font-bold text-zinc-900 font-mono tabular-nums">
+                    <p className="text-lg font-bold text-[#0b3b2b] font-mono tabular-nums">
                       Total: ZK {order.totalAmount.toFixed(2)}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3">
                     {order.deliveryPin && (
-                      <div className="px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-xl flex items-center gap-1.5 text-xs">
-                        <KeyRound className="w-3.5 h-3.5 text-blue-700" />
-                        <span className="text-blue-800 font-semibold">PIN:</span>
-                        <span className="font-mono font-extrabold text-blue-950 tabular-nums">{order.deliveryPin}</span>
+                      <div className="px-3 py-1.5 bg-amber-50 border border-amber-300 rounded-xl flex items-center gap-1.5 text-xs">
+                        <KeyRound className="w-3.5 h-3.5 text-amber-700" />
+                        <span className="text-amber-800 font-semibold">PIN:</span>
+                        <span className="font-mono font-extrabold text-[#0b3b2b] tabular-nums">{order.deliveryPin}</span>
                       </div>
                     )}
                     <button
                       type="button"
                       onClick={() => handleCopyShare(order)}
-                      className="px-3 py-1.5 border border-zinc-200 bg-white hover:bg-zinc-50 rounded-xl text-xs font-semibold text-zinc-700 flex items-center gap-1.5"
+                      className="px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 flex items-center gap-1.5"
                     >
-                      {copiedId === order.id ? <Check className="w-3.5 h-3.5 text-blue-600" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedId === order.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                       {copiedId === order.id ? "Copied" : "Share"}
                     </button>
-                    <span className="px-3 py-1.5 bg-[#1e2127] text-white font-mono text-xs font-semibold rounded-lg">
+                    <span className="px-3 py-1.5 bg-[#0b3b2b] text-amber-300 font-mono text-xs font-semibold rounded-lg">
                       {order.status}
                     </span>
                   </div>
@@ -364,24 +364,24 @@ export default function CustomerDashboard({
                       return (
                         <div key={stg.title} className="flex md:flex-col items-center gap-3 md:gap-2 md:text-center flex-1">
                           <div className={`w-9 h-9 rounded-full flex items-center justify-center border-2 ${
-                            isComplete ? "bg-blue-600 border-blue-200 text-white" : "bg-white border-zinc-200 text-zinc-400"
+                            isComplete ? "bg-emerald-600 border-amber-300 text-white" : "bg-white border-slate-200 text-slate-400"
                           }`}>
                             <StageIcon className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className={`text-xs font-bold ${isComplete ? "text-zinc-900" : "text-zinc-400"}`}>{stg.title}</p>
-                            <p className="text-[11px] text-zinc-500">{stg.desc}</p>
+                            <p className={`text-xs font-bold ${isComplete ? "text-[#0b3b2b]" : "text-slate-400"}`}>{stg.title}</p>
+                            <p className="text-[11px] text-slate-500">{stg.desc}</p>
                           </div>
                         </div>
                       );
                     })}
                   </div>
 
-                  <div className="border-t border-zinc-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="border-t border-slate-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {order.items.map((item, idx) => (
-                      <div key={idx} className="p-3 bg-zinc-50 rounded-xl border border-zinc-200 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-zinc-800 truncate">{item.productName}</span>
-                        <span className="font-mono text-zinc-500 tabular-nums shrink-0">Qty {item.quantity}</span>
+                      <div key={idx} className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-800 truncate">{item.productName}</span>
+                        <span className="font-mono text-slate-500 tabular-nums shrink-0">Qty {item.quantity}</span>
                       </div>
                     ))}
                   </div>

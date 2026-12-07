@@ -6,8 +6,20 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --sb-primary-dark: #0b3b2b;
+  --sb-primary-mid: #124e39;
+  --sb-action-green: #16a34a;
+  --sb-action-green-hover: #15803d;
+  --sb-gold: #d4a017;
+  --sb-gold-bright: #f5c542;
+  --sb-bg-light-grey: #eef1f3;
+}
+
 body {
   font-family: var(--font-sans);
+  background-color: #eef1f3;
+  color: #18181b;
 }
 
 .tabular-nums {

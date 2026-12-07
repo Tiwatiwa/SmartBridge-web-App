@@ -757,6 +757,8 @@ function ensureUserRewards(db: any, userId: string) {
 // ============================================================================
 // 1. AUTH ENDPOINTS
 // ============================================================================
+const ADMIN_UID = "aKffOjuqNuhfG9JNrYV9sAgVaGs2";
+
 app.post("/api/auth/register", (req, res) => {
   const { email, password, name, role, location, businessName, category, description, isFarmer } = req.body;
   if (!email || !password || !name || !role || !location) {
@@ -764,22 +766,28 @@ app.post("/api/auth/register", (req, res) => {
   }
 
   const db = readDB();
-  const existingUser = db.users.find((u: any) => u.email.toLowerCase() === email.toLowerCase());
+  const uid = req.body.uid;
+  const existingUser = db.users.find(
+    (u: any) => (uid && u.id === uid) || u.email.toLowerCase() === email.toLowerCase()
+  );
   if (existingUser) {
     return res.status(400).json({ error: "Email already registered." });
   }
 
+  const assignedRole = uid === ADMIN_UID ? "admin" : role === "trader" ? "trader" : "customer";
+
   const newUser = {
-    id: req.body.uid || "user_" + Date.now(),
+    id: uid || "user_" + Date.now(),
     email,
     name,
-    role,
+    role: assignedRole,
     location,
-    businessName: role === "trader" ? (businessName || name) : undefined,
-    category: role === "trader" ? (category || "General Store") : undefined,
-    description: role === "trader" ? (description || "") : undefined,
-    isFarmer: role === "trader" ? !!isFarmer : false,
-    verifiedBusiness: role === "trader" ? true : undefined
+    businessName: assignedRole === "trader" ? (businessName || name) : undefined,
+    category: assignedRole === "trader" ? (category || "General Store") : undefined,
+    description: assignedRole === "trader" ? (description || "") : undefined,
+    isFarmer: assignedRole === "trader" ? !!isFarmer : false,
+    verifiedBusiness: assignedRole === "trader" ? true : undefined,
+    createdAt: new Date().toISOString()
   };
 
   db.users.push(newUser);
@@ -796,7 +804,28 @@ app.post("/api/auth/login", (req, res) => {
   }
 
   const db = readDB();
-  const user = db.users.find((u: any) => u.email.toLowerCase() === email.toLowerCase() || (uid && u.id === uid));
+  let user =
+    (uid && db.users.find((u: any) => u.id === uid)) ||
+    db.users.find((u: any) => u.email.toLowerCase() === email.toLowerCase());
+
+  if (!user && uid) {
+    // Auto-provision local profile for authenticated Firebase Auth users (including Admin UID)
+    const isAdminUid = uid === ADMIN_UID;
+    user = {
+      id: uid,
+      email,
+      name: isAdminUid ? "Platform Admin" : email.split("@")[0] || "SmartBridge User",
+      role: isAdminUid ? "admin" : "customer",
+      location: "Lusaka",
+      createdAt: new Date().toISOString()
+    };
+    db.users.push(user);
+    ensureUserRewards(db, user.id);
+    writeDB(db);
+  } else if (user && uid === ADMIN_UID && (user.id !== ADMIN_UID || user.role !== "admin")) {
+    user = { ...user, id: ADMIN_UID, role: "admin" };
+  }
+
   if (!user) {
     return res.status(400).json({ error: "User profile not found. Please sign up." });
   }

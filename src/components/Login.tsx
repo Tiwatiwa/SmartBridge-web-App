@@ -3,7 +3,7 @@ import { User, UserRole } from "../types";
 import { apiFetch, saveSession } from "../utils/api";
 import { MapPin, Store, User as UserIcon, ChevronRight, Eye, EyeOff, ShoppingBag } from "lucide-react";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
-import { auth } from "../utils/firebase";
+import { auth, ADMIN_UID, syncUserProfileToFirestore } from "../utils/firebase";
 import loginHeroImg from "../assets/images/login_navy_purple_commerce_1794765607914.jpg";
 
 interface LoginProps {
@@ -68,8 +68,23 @@ export default function Login({ onSuccess }: LoginProps) {
           method: "POST",
           body: JSON.stringify(payload)
         });
-        saveSession(res.token, res.user);
-        onSuccess(res.user);
+        const sessionUser: User =
+          fbUser.uid === ADMIN_UID
+            ? { ...res.user, id: fbUser.uid, role: "admin" }
+            : { ...res.user, id: fbUser.uid };
+        await syncUserProfileToFirestore({
+          uid: fbUser.uid,
+          email: sessionUser.email,
+          name: sessionUser.name,
+          role: sessionUser.role,
+          location: sessionUser.location,
+          businessName: sessionUser.businessName,
+          category: sessionUser.category,
+          description: sessionUser.description,
+          isFarmer: sessionUser.isFarmer
+        });
+        saveSession(fbUser.uid, sessionUser);
+        onSuccess(sessionUser);
       } else {
         const fbCred = await signInWithEmailAndPassword(auth, email, password);
         const fbUser = fbCred.user;
@@ -78,8 +93,23 @@ export default function Login({ onSuccess }: LoginProps) {
           method: "POST",
           body: JSON.stringify({ email, password, uid: fbUser.uid })
         });
-        saveSession(res.token, res.user);
-        onSuccess(res.user);
+        const sessionUser: User =
+          fbUser.uid === ADMIN_UID
+            ? { ...res.user, id: fbUser.uid, role: "admin" }
+            : { ...res.user, id: fbUser.uid };
+        await syncUserProfileToFirestore({
+          uid: fbUser.uid,
+          email: sessionUser.email || fbUser.email || email,
+          name: sessionUser.name,
+          role: sessionUser.role,
+          location: sessionUser.location,
+          businessName: sessionUser.businessName,
+          category: sessionUser.category,
+          description: sessionUser.description,
+          isFarmer: sessionUser.isFarmer
+        });
+        saveSession(fbUser.uid, sessionUser);
+        onSuccess(sessionUser);
       }
     } catch (err: any) {
       let friendlyError = err.message || "An unexpected error occurred during sign in.";
@@ -105,19 +135,19 @@ export default function Login({ onSuccess }: LoginProps) {
 
   return (
     <div
-      className="min-h-screen w-full flex flex-col md:flex-row bg-[#eef0f8] overflow-x-hidden"
+      className="min-h-screen w-full flex flex-col md:flex-row bg-[#eef1f3] overflow-x-hidden"
       id="login_container"
     >
       {/* Left Side: Brand Header & Interactive Login/SignUp Form */}
       <div
-        className="w-full md:w-[46%] lg:w-[44%] min-h-screen flex flex-col justify-between p-6 sm:p-8 lg:p-10 bg-gradient-to-b from-[#f3f4fb] to-[#e6e9f7] border-r border-indigo-200/70 z-10"
+        className="w-full md:w-[46%] lg:w-[44%] min-h-screen flex flex-col justify-between p-6 sm:p-8 lg:p-10 bg-[#eef1f3] border-r border-slate-200 z-10"
         id="login_form_area"
       >
         {/* Top Left Designer App Branding */}
         <div className="flex items-center gap-3.5" id="login_brand_logo">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#6d28d9] flex items-center justify-center shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0b3b2b] via-[#124e39] to-[#16a34a] border border-amber-400/60 flex items-center justify-center shadow-md shrink-0">
             <svg
-              className="w-7 h-7 text-white"
+              className="w-7 h-7 text-amber-300"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -130,10 +160,10 @@ export default function Login({ onSuccess }: LoginProps) {
             </svg>
           </div>
           <div className="flex flex-col">
-            <span className="text-3xl font-black tracking-tight text-[#0f172a] uppercase leading-none">
+            <span className="text-3xl font-black tracking-tight text-[#0b3b2b] uppercase leading-none">
               SmartBridge
             </span>
-            <p className="text-[11px] tracking-[0.22em] text-[#5b21b6] font-bold uppercase mt-1">
+            <p className="text-[11px] tracking-[0.22em] text-amber-700 font-bold uppercase mt-1">
               SmartBridge Market
             </p>
           </div>
@@ -142,11 +172,11 @@ export default function Login({ onSuccess }: LoginProps) {
         {/* Center Login Card */}
         <div className="my-auto py-6 flex items-center justify-center">
           <div
-            className="w-full max-w-md bg-white p-7 sm:p-8 rounded-3xl shadow-xl shadow-indigo-950/10 border border-indigo-100 max-h-[82vh] overflow-y-auto"
+            className="w-full max-w-md bg-white p-7 sm:p-8 rounded-3xl shadow-xl shadow-emerald-950/10 border border-slate-200 max-h-[82vh] overflow-y-auto"
             id="login_card"
           >
             <div className="mb-6 text-center">
-              <h2 className="text-3xl font-extrabold text-[#0f172a] tracking-tight">
+              <h2 className="text-3xl font-extrabold text-[#0b3b2b] tracking-tight">
                 {isSignUp ? "Create Account" : "Sign In"}
               </h2>
               <p className="text-xs text-slate-500 mt-1.5">
@@ -166,7 +196,7 @@ export default function Login({ onSuccess }: LoginProps) {
             )}
             {notice && (
               <div
-                className="p-3.5 mb-4 bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-medium rounded-xl text-center"
+                className="p-3.5 mb-4 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium rounded-xl text-center"
                 id="login_notice"
               >
                 {notice}
@@ -182,7 +212,7 @@ export default function Login({ onSuccess }: LoginProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full Name"
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#6d28d9] focus:border-transparent focus:bg-white outline-none text-slate-900 placeholder-slate-400 transition text-sm"
+                    className="w-full px-4 py-3 bg-[#eef1f3]/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-transparent focus:bg-white outline-none text-slate-900 placeholder-slate-400 transition text-sm"
                   />
                 </div>
               )}
@@ -194,7 +224,7 @@ export default function Login({ onSuccess }: LoginProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#6d28d9] focus:border-transparent focus:bg-white outline-none text-slate-900 placeholder-slate-400 transition text-sm"
+                  className="w-full px-4 py-3 bg-[#eef1f3]/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-transparent focus:bg-white outline-none text-slate-900 placeholder-slate-400 transition text-sm"
                 />
               </div>
 
@@ -205,13 +235,13 @@ export default function Login({ onSuccess }: LoginProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#6d28d9] focus:border-transparent focus:bg-white outline-none text-slate-900 placeholder-slate-400 transition text-sm"
+                  className="w-full pl-4 pr-11 py-3 bg-[#eef1f3]/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-transparent focus:bg-white outline-none text-slate-900 placeholder-slate-400 transition text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1e1b4b] transition"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0b3b2b] transition"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -229,7 +259,7 @@ export default function Login({ onSuccess }: LoginProps) {
                         onClick={() => setRole("customer")}
                         className={`p-3 border rounded-xl flex items-center justify-center gap-2 transition font-semibold text-sm ${
                           role === "customer"
-                            ? "border-[#6d28d9] bg-purple-50 text-[#1e1b4b] ring-2 ring-purple-500/20"
+                            ? "border-emerald-600 bg-emerald-50 text-[#0b3b2b] ring-2 ring-amber-400/50"
                             : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                         }`}
                       >
@@ -241,7 +271,7 @@ export default function Login({ onSuccess }: LoginProps) {
                         onClick={() => setRole("trader")}
                         className={`p-3 border rounded-xl flex items-center justify-center gap-2 transition font-semibold text-sm ${
                           role === "trader"
-                            ? "border-[#6d28d9] bg-purple-50 text-[#1e1b4b] ring-2 ring-purple-500/20"
+                            ? "border-emerald-600 bg-emerald-50 text-[#0b3b2b] ring-2 ring-amber-400/50"
                             : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                         }`}
                       >
@@ -256,7 +286,7 @@ export default function Login({ onSuccess }: LoginProps) {
                     <select
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#6d28d9] focus:bg-white outline-none text-slate-900 transition appearance-none text-sm"
+                      className="w-full pl-10 pr-4 py-3 bg-[#eef1f3]/70 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:bg-white outline-none text-slate-900 transition appearance-none text-sm"
                     >
                       {LOCATIONS.map((loc) => (
                         <option key={loc} value={loc}>
@@ -267,8 +297,8 @@ export default function Login({ onSuccess }: LoginProps) {
                   </div>
 
                   {role === "trader" && (
-                    <div className="space-y-3 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
-                      <p className="text-[11px] font-bold text-[#312e81] uppercase tracking-wider text-center">
+                    <div className="space-y-3 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+                      <p className="text-[11px] font-bold text-[#0b3b2b] uppercase tracking-wider text-center">
                         Local Shop Profile
                       </p>
                       <input
@@ -277,12 +307,12 @@ export default function Login({ onSuccess }: LoginProps) {
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
                         placeholder="Store or Brand Name"
-                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#6d28d9] outline-none text-slate-800 text-sm transition"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none text-slate-800 text-sm transition"
                       />
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#6d28d9] outline-none text-slate-800 text-sm transition"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none text-slate-800 text-sm transition"
                       >
                         {CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
@@ -295,7 +325,7 @@ export default function Login({ onSuccess }: LoginProps) {
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Describe your shop or products..."
                         rows={2}
-                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#6d28d9] outline-none text-slate-800 text-sm transition resize-none"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 outline-none text-slate-800 text-sm transition resize-none"
                       />
                     </div>
                   )}
@@ -306,10 +336,10 @@ export default function Login({ onSuccess }: LoginProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-[#0f172a] via-[#312e81] to-[#7c3aed] hover:from-[#1e1b4b] hover:to-[#6d28d9] text-white rounded-xl font-bold tracking-wide transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-950/20 active:scale-[0.99] disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]"
+                  className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold tracking-wide transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/15 active:scale-[0.99] disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-amber-400"
                 >
                   {loading ? "Processing..." : isSignUp ? "Create Account" : "Sign In"}
-                  <ChevronRight className="w-4 h-4 text-white" />
+                  <ChevronRight className="w-4 h-4 text-amber-300" />
                 </button>
               </div>
             </form>
@@ -319,7 +349,7 @@ export default function Login({ onSuccess }: LoginProps) {
                 <button
                   type="button"
                   onClick={handlePasswordReset}
-                  className="text-slate-500 hover:text-[#312e81] text-xs font-medium cursor-pointer"
+                  className="text-slate-500 hover:text-[#0b3b2b] text-xs font-medium cursor-pointer"
                 >
                   Forgot password?
                 </button>
@@ -332,7 +362,7 @@ export default function Login({ onSuccess }: LoginProps) {
                   setError(null);
                   setNotice(null);
                 }}
-                className="text-[#5b21b6] font-semibold hover:underline text-sm focus:outline-none"
+                className="text-emerald-700 font-semibold hover:underline text-sm focus:outline-none"
               >
                 {isSignUp ? "Already have an account? Sign In" : "New to SmartBridge? Sign Up"}
               </button>
@@ -387,9 +417,9 @@ export default function Login({ onSuccess }: LoginProps) {
         </p>
       </div>
 
-      {/* Right Side: Navy Blue & Purple Commerce Illustration */}
+      {/* Right Side: Dark Green Primary Showcase Panel */}
       <div
-        className="w-full md:w-[54%] lg:w-[56%] min-h-[380px] md:min-h-screen bg-gradient-to-br from-[#070a28] via-[#131249] to-[#39146e] flex items-center justify-center relative overflow-hidden p-4 sm:p-8"
+        className="w-full md:w-[54%] lg:w-[56%] min-h-[380px] md:min-h-screen bg-gradient-to-br from-[#07271c] via-[#0b3b2b] to-[#13533d] flex items-center justify-center relative overflow-hidden p-4 sm:p-8"
         id="login_hero_image_panel"
       >
         {!imgError ? (
@@ -398,15 +428,15 @@ export default function Login({ onSuccess }: LoginProps) {
             alt="Shopping bags, credit cards, shopping cart, basket, wallet, hand pointing at Buy and hand pointing at Shop"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-full h-full max-h-[88vh] object-contain rounded-2xl select-none"
+            className="w-full h-full max-h-[88vh] object-contain rounded-2xl select-none ring-1 ring-amber-400/30 shadow-2xl"
           />
         ) : (
           <div className="flex flex-col items-center justify-center text-center text-white space-y-3 p-8">
-            <div className="p-4 rounded-2xl bg-purple-600/30 border border-purple-400/30">
-              <ShoppingBag className="w-12 h-12 text-purple-200" />
+            <div className="p-4 rounded-2xl bg-emerald-700/40 border border-amber-400/40">
+              <ShoppingBag className="w-12 h-12 text-amber-300" />
             </div>
             <p className="text-xl font-bold">SmartBridge Market</p>
-            <p className="text-sm text-indigo-200 max-w-xs">
+            <p className="text-sm text-emerald-100 max-w-xs">
               Buy and shop directly with verified neighborhood traders and local farmers.
             </p>
           </div>

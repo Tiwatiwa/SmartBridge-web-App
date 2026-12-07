@@ -7,8 +7,9 @@ import {
   getOfflineOrderQueue,
   removeQueuedOfflineOrder
 } from "./utils/offline";
+import { onAuthStateChanged } from "firebase/auth";
 import Login from "./components/Login";
-import { auth } from "./utils/firebase";
+import { auth, ADMIN_UID } from "./utils/firebase";
 import Sidebar from "./components/Sidebar";
 import Discovery from "./components/Discovery";
 import GroupBuyingSection from "./components/GroupBuyingSection";
@@ -19,6 +20,7 @@ import ShoppingCart from "./components/ShoppingCart";
 import CustomerDashboard from "./components/CustomerDashboard";
 import TraderDashboard from "./components/TraderDashboard";
 import UserProfileSection from "./components/UserProfileSection";
+import AdminDashboard from "./components/AdminDashboard";
 import ChaloBot from "./components/ChaloBot";
 
 const REWARDS_CACHE_KEY = "sb_cached_rewards";
@@ -41,11 +43,13 @@ export default function App() {
   const [forcedOffline, setForcedOffline] = useState(getForcedOfflineMode());
   const [queuedCount, setQueuedCount] = useState(getOfflineOrderQueue().length);
   const [syncing, setSyncing] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [firebaseUid, setFirebaseUid] = useState<string | null>(null);
 
   const offlineMode = browserOffline || forcedOffline;
 
   const refreshRewards = useCallback(async () => {
-    if (!user || offlineMode) return;
+    if (!user || user.id === ADMIN_UID || offlineMode) return;
     try {
       const res = await apiFetch("/api/rewards");
       if (res.rewards) {
@@ -62,10 +66,21 @@ export default function App() {
   }, [user, offlineMode]);
 
   useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      setFirebaseUid(fbUser?.uid ?? null);
+      setAuthReady(true);
+    });
+
     const sessionUser = getSessionUser();
     if (sessionUser) {
       setUser(sessionUser);
-      setActiveTab(sessionUser.role === "trader" ? "shop" : "discovery");
+      setActiveTab(
+        sessionUser.id === ADMIN_UID
+          ? "admin"
+          : sessionUser.role === "trader"
+          ? "shop"
+          : "discovery"
+      );
     }
 
     const onOnline = () => setBrowserOffline(false);
@@ -73,13 +88,14 @@ export default function App() {
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
     return () => {
+      unsubAuth();
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
   }, []);
 
   useEffect(() => {
-    if (user && !offlineMode) {
+    if (user && user.id !== ADMIN_UID && !offlineMode) {
       refreshRewards();
     }
   }, [user, offlineMode, refreshRewards]);
@@ -118,7 +134,13 @@ export default function App() {
 
   const handleLoginSuccess = (authenticatedUser: User) => {
     setUser(authenticatedUser);
-    setActiveTab(authenticatedUser.role === "trader" ? "shop" : "discovery");
+    setActiveTab(
+      authenticatedUser.id === ADMIN_UID
+        ? "admin"
+        : authenticatedUser.role === "trader"
+        ? "shop"
+        : "discovery"
+    );
   };
 
   const handleSignOut = () => {
@@ -212,11 +234,12 @@ export default function App() {
     return <Login onSuccess={handleLoginSuccess} />;
   }
 
+  const isAdminUser = user.id === ADMIN_UID;
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const cartTotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   return (
-    <div className="min-h-screen flex bg-[#f4f5f7]" id="smartbridge_root_layout">
+    <div className="min-h-screen flex bg-[#eef1f3]" id="smartbridge_root_layout">
       <Sidebar
         user={user}
         activeTab={activeTab}
@@ -234,24 +257,43 @@ export default function App() {
         onSignOut={handleSignOut}
       />
 
-      <main className="flex-1 overflow-y-auto min-h-screen pt-16 md:pt-0 p-6 md:p-8 bg-[#f4f5f7]" id="main_content_view">
+      <main className="flex-1 overflow-y-auto min-h-screen pt-16 md:pt-0 p-6 md:p-8 bg-[#eef1f3]" id="main_content_view">
         <div className="max-w-6xl mx-auto space-y-6" id="bento_content_canvas">
           {/* Clean Top Info Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 text-xs text-zinc-500" id="view_header_info">
-            <div>
-              <span className="font-bold text-zinc-900">SmartBridge Market</span>
-              <span className="mx-2" aria-hidden="true">·</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/90 pb-4 text-xs text-slate-600" id="view_header_info">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-bold text-[#0b3b2b]">SmartBridge Market</span>
+              {isAdminUser && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#0b3b2b] text-[10px] font-extrabold uppercase tracking-wider">
+                  Admin View
+                </span>
+              )}
+              <span className="text-amber-600 font-bold" aria-hidden="true">·</span>
               <span>{user.name} ({user.email})</span>
             </div>
-            <div>
-              <span>District Hub: <span className="font-semibold text-zinc-800">{user.location}</span></span>
-              <span className="mx-2" aria-hidden="true">·</span>
-              <span>{offlineMode ? "Offline Cached Mode" : "Live Connected"}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span>District Hub: <span className="font-semibold text-[#0b3b2b]">{user.location}</span></span>
+              <span className="text-amber-600 font-bold" aria-hidden="true">·</span>
+              <span className={offlineMode ? "font-semibold text-amber-700" : "font-semibold text-emerald-700"}>
+                {offlineMode ? "Offline Cached Mode" : "Live Connected"}
+              </span>
             </div>
           </div>
 
           <div id="tab_contents_container">
-            {activeTab === "discovery" && user.role === "customer" && (
+            {isAdminUser ? (
+              activeTab === "files" ? (
+                <FileUploadSection />
+              ) : (
+                <AdminDashboard
+                  authReady={authReady}
+                  firebaseUid={firebaseUid}
+                  onRequireReauth={handleSignOut}
+                />
+              )
+            ) : (
+              <>
+                {activeTab === "discovery" && user.role === "customer" && (
               <Discovery
                 customerLocation={user.location}
                 onAddToCart={(p) => handleAddToCart(p)}
@@ -329,8 +371,10 @@ export default function App() {
               <FileUploadSection />
             )}
 
-            {(activeTab === "shop" || activeTab === "orders") && user.role === "trader" && (
-              <TraderDashboard />
+                {(activeTab === "shop" || activeTab === "orders") && user.role === "trader" && (
+                  <TraderDashboard />
+                )}
+              </>
             )}
           </div>
         </div>

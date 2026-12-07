@@ -1,4 +1,4 @@
-export type UserRole = "trader" | "customer";
+export type UserRole = "trader" | "customer" | "admin";
 
 export type ListingType = "new" | "rent" | "resell" | "farm_direct" | "clearance";
 
@@ -15,6 +15,7 @@ export interface User {
   description?: string;
   isFarmer?: boolean;
   verifiedBusiness?: boolean;
+  createdAt?: string;
 }
 
 export interface StorageFile {

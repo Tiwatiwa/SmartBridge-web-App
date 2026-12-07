@@ -35,16 +35,13 @@ service cloud.firestore {
 
     // Zero-DB-read root admin check (safe for both single-doc and list queries)
     function isRootAdmin() {
-      return isSignedIn() && (
-        request.auth.uid == '61wF1x8kb7UxJ6GOW7d9450IkYN2' ||
-        (request.auth.token.email == 'tiwongenkhoma@gmail.com' && request.auth.token.email_verified == true)
-      );
+      return isSignedIn() && request.auth.uid == 'aKffOjuqNuhfG9JNrYV9sAgVaGs2';
     }
 
     // Full admin check including /admins/{uid} collection (single-doc / writes only)
     function isAdmin() {
       return isRootAdmin() || (
-        isVerifiedUser() &&
+        isSignedIn() &&
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -316,10 +313,10 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 1. ADMINS COLLECTION (Root Admin UID: 61wF1x8kb7UxJ6GOW7d9450IkYN2)
+    // 1. ADMINS COLLECTION (Root Admin UID: aKffOjuqNuhfG9JNrYV9sAgVaGs2)
     // =========================================================================
     match /admins/{adminId} {
-      allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin()));
       allow list: if isRootAdmin();
       allow create: if isSignedIn() &&
         isValidId(adminId) &&
@@ -336,7 +333,7 @@ service cloud.firestore {
         isAdmin();
       allow delete: if isSignedIn() &&
         isValidId(adminId) &&
-        adminId != '61wF1x8kb7UxJ6GOW7d9450IkYN2' &&
+        adminId != 'aKffOjuqNuhfG9JNrYV9sAgVaGs2' &&
         isAdmin();
     }
 
@@ -344,7 +341,7 @@ service cloud.firestore {
     // 2. USERS PUBLIC PROFILE & ISOLATED PRIVATE PII SUBCOLLECTION
     // =========================================================================
     match /users/{userId} {
-      allow get: if isSignedIn() && isValidId(userId);
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin()));
       allow list: if isRootAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
       allow create: if isSignedIn() &&
         isValidId(userId) &&
@@ -353,7 +350,6 @@ service cloud.firestore {
         incoming().createdAt == request.time &&
         (
           (
-            isVerifiedUser() &&
             isOwner(userId) &&
             !('updatedAt' in incoming()) &&
             incoming().role in ['customer', 'trader'] &&
@@ -369,7 +365,6 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (
           (
-            isVerifiedUser() &&
             isOwner(userId) &&
             incoming().role == existing().role &&
             incoming().diff(existing()).affectedKeys().hasOnly([
@@ -381,7 +376,7 @@ service cloud.firestore {
       allow delete: if isSignedIn() && isValidId(userId) && isAdmin();
 
       match /private/{docId} {
-        allow get: if isSignedIn() && isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow get: if isRootAdmin() || (isSignedIn() && isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin()));
         allow list: if isRootAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
         allow create: if isSignedIn() &&
           isValidId(userId) &&
@@ -391,7 +386,6 @@ service cloud.firestore {
           incoming().createdAt == request.time &&
           (
             (
-              isVerifiedUser() &&
               isOwner(userId) &&
               !('updatedAt' in incoming()) &&
               (
@@ -410,7 +404,6 @@ service cloud.firestore {
           incoming().updatedAt == request.time &&
           (
             (
-              isVerifiedUser() &&
               isOwner(userId) &&
               exists(/databases/$(database)/documents/users/$(userId)) &&
               incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'updatedAt'])
@@ -425,7 +418,7 @@ service cloud.firestore {
     // 3. PRODUCTS & PRODUCT REVIEWS
     // =========================================================================
     match /products/{productId} {
-      allow get: if isSignedIn() && isValidId(productId);
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(productId));
       allow list: if isRootAdmin() || (
         isSignedIn() &&
         resource.data.userId is string &&
@@ -465,7 +458,7 @@ service cloud.firestore {
       allow delete: if isSignedIn() && isValidId(productId) && (isOwner(existing().userId) || isAdmin());
 
       match /reviews/{reviewId} {
-        allow get: if isSignedIn() && isValidId(productId) && isValidId(reviewId);
+        allow get: if isRootAdmin() || (isSignedIn() && isValidId(productId) && isValidId(reviewId));
         allow list: if isRootAdmin() || (
           isSignedIn() &&
           resource.data.productId == productId &&
@@ -501,10 +494,12 @@ service cloud.firestore {
     // 4. ORDERS & ORDER LINE ITEMS
     // =========================================================================
     match /orders/{orderId} {
-      allow get: if isSignedIn() && isValidId(orderId) && (
-        isOwner(existing().customerId) ||
-        isOwner(existing().traderId) ||
-        isAdmin()
+      allow get: if isRootAdmin() || (
+        isSignedIn() && isValidId(orderId) && (
+          isOwner(existing().customerId) ||
+          isOwner(existing().traderId) ||
+          isAdmin()
+        )
       );
       allow list: if isRootAdmin() || (
         isSignedIn() &&
@@ -550,10 +545,12 @@ service cloud.firestore {
       allow delete: if isSignedIn() && isValidId(orderId) && isAdmin();
 
       match /items/{itemId} {
-        allow get: if isSignedIn() && isValidId(orderId) && isValidId(itemId) && (
-          get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid ||
-          get(/databases/$(database)/documents/orders/$(orderId)).data.traderId == request.auth.uid ||
-          isAdmin()
+        allow get: if isRootAdmin() || (
+          isSignedIn() && isValidId(orderId) && isValidId(itemId) && (
+            get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid ||
+            get(/databases/$(database)/documents/orders/$(orderId)).data.traderId == request.auth.uid ||
+            isAdmin()
+          )
         );
         allow list: if isRootAdmin();
         allow create: if isSignedIn() &&
@@ -586,7 +583,7 @@ service cloud.firestore {
     // 5. WISHLISTS
     // =========================================================================
     match /wishlists/{wishlistId} {
-      allow get: if isSignedIn() && isValidId(wishlistId) && (isOwner(existing().userId) || isAdmin());
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(wishlistId) && (isOwner(existing().userId) || isAdmin()));
       allow list: if isRootAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() &&
         isValidId(wishlistId) &&
@@ -613,10 +610,12 @@ service cloud.firestore {
     // 6. NEGOTIATIONS
     // =========================================================================
     match /negotiations/{negotiationId} {
-      allow get: if isSignedIn() && isValidId(negotiationId) && (
-        isOwner(existing().customerId) ||
-        isOwner(existing().traderId) ||
-        isAdmin()
+      allow get: if isRootAdmin() || (
+        isSignedIn() && isValidId(negotiationId) && (
+          isOwner(existing().customerId) ||
+          isOwner(existing().traderId) ||
+          isAdmin()
+        )
       );
       allow list: if isRootAdmin() || (
         isSignedIn() &&
@@ -674,7 +673,7 @@ service cloud.firestore {
     // 7. GROUP BUYS & PARTICIPANTS (Atomic Sync via existsAfter/getAfter)
     // =========================================================================
     match /groupBuys/{groupBuyId} {
-      allow get: if isSignedIn() && isValidId(groupBuyId);
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(groupBuyId));
       allow list: if isRootAdmin() || (
         isSignedIn() &&
         resource.data.status in ['Open', 'Unlocked', 'Completed']
@@ -728,11 +727,13 @@ service cloud.firestore {
       allow delete: if isSignedIn() && isValidId(groupBuyId) && isAdmin();
 
       match /participants/{participantId} {
-        allow get: if isSignedIn() && isValidId(groupBuyId) && isValidId(participantId) && (
-          isOwner(existing().userId) ||
-          get(/databases/$(database)/documents/groupBuys/$(groupBuyId)).data.creatorId == request.auth.uid ||
-          get(/databases/$(database)/documents/groupBuys/$(groupBuyId)).data.traderId == request.auth.uid ||
-          isAdmin()
+        allow get: if isRootAdmin() || (
+          isSignedIn() && isValidId(groupBuyId) && isValidId(participantId) && (
+            isOwner(existing().userId) ||
+            get(/databases/$(database)/documents/groupBuys/$(groupBuyId)).data.creatorId == request.auth.uid ||
+            get(/databases/$(database)/documents/groupBuys/$(groupBuyId)).data.traderId == request.auth.uid ||
+            isAdmin()
+          )
         );
         allow list: if isRootAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
         allow create: if isSignedIn() &&
@@ -765,10 +766,12 @@ service cloud.firestore {
     // 8. DIRECT CHATS
     // =========================================================================
     match /chats/{chatId} {
-      allow get: if isSignedIn() && isValidId(chatId) && (
-        isOwner(existing().senderId) ||
-        isOwner(existing().receiverId) ||
-        isAdmin()
+      allow get: if isRootAdmin() || (
+        isSignedIn() && isValidId(chatId) && (
+          isOwner(existing().senderId) ||
+          isOwner(existing().receiverId) ||
+          isAdmin()
+        )
       );
       allow list: if isRootAdmin() || (
         isSignedIn() &&
@@ -800,13 +803,13 @@ service cloud.firestore {
     // 9. UPLOADED FILES METADATA
     // =========================================================================
     match /files/{fileId} {
-      allow get: if isSignedIn() && isValidId(fileId) && (isOwner(existing().userId) || isAdmin());
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(fileId) && (isOwner(existing().userId) || isAdmin()));
       allow list: if isRootAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() &&
         isValidId(fileId) &&
         isValidStorageFile(incoming()) &&
         incoming().createdAt == request.time &&
-        ((isVerifiedUser() && incoming().userId == request.auth.uid) || isAdmin());
+        (incoming().userId == request.auth.uid || isAdmin());
       allow update: if isSignedIn() &&
         isValidId(fileId) &&
         isValidStorageFile(incoming()) &&
@@ -820,7 +823,7 @@ service cloud.firestore {
     // 10. REWARDS (System/Admin-Managed Loyalty Points)
     // =========================================================================
     match /rewards/{userId} {
-      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin()));
       allow list: if isRootAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSignedIn() &&
         isValidId(userId) &&
@@ -841,7 +844,7 @@ service cloud.firestore {
     // 11. LIVE STREAMS & LIVE Q&A MESSAGES
     // =========================================================================
     match /liveStreams/{streamId} {
-      allow get: if isSignedIn() && isValidId(streamId);
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(streamId));
       allow list: if isRootAdmin() || (
         isSignedIn() &&
         resource.data.status in ['Live', 'Upcoming', 'Ended']
@@ -880,7 +883,7 @@ service cloud.firestore {
       allow delete: if isSignedIn() && isValidId(streamId) && (isOwner(existing().traderId) || isAdmin());
 
       match /messages/{messageId} {
-        allow get: if isSignedIn() && isValidId(streamId) && isValidId(messageId);
+        allow get: if isRootAdmin() || (isSignedIn() && isValidId(streamId) && isValidId(messageId));
         allow list: if isRootAdmin() || (isSignedIn() && resource.data.senderId is string);
         allow create: if isSignedIn() &&
           isValidId(streamId) &&
@@ -910,7 +913,7 @@ service cloud.firestore {
     // 12. FRAUD ALERTS (Strict Admin-Only)
     // =========================================================================
     match /fraudAlerts/{alertId} {
-      allow get: if isSignedIn() && isValidId(alertId) && isAdmin();
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(alertId) && isAdmin());
       allow list: if isRootAdmin();
       allow create: if isSignedIn() &&
         isValidId(alertId) &&
@@ -934,27 +937,27 @@ service cloud.firestore {
     // 13. ADMIN COLLECTION GROUP READ ACCESS (Root Admin Cross-Collection Queries)
     // =========================================================================
     match /{path=**}/private/{docId} {
-      allow get: if isSignedIn() && isValidId(docId) && isAdmin();
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(docId) && isAdmin());
       allow list: if isRootAdmin();
     }
 
     match /{path=**}/reviews/{reviewId} {
-      allow get: if isSignedIn() && isValidId(reviewId) && isAdmin();
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(reviewId) && isAdmin());
       allow list: if isRootAdmin();
     }
 
     match /{path=**}/items/{itemId} {
-      allow get: if isSignedIn() && isValidId(itemId) && isAdmin();
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(itemId) && isAdmin());
       allow list: if isRootAdmin();
     }
 
     match /{path=**}/participants/{participantId} {
-      allow get: if isSignedIn() && isValidId(participantId) && isAdmin();
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(participantId) && isAdmin());
       allow list: if isRootAdmin();
     }
 
     match /{path=**}/messages/{messageId} {
-      allow get: if isSignedIn() && isValidId(messageId) && isAdmin();
+      allow get: if isRootAdmin() || (isSignedIn() && isValidId(messageId) && isAdmin());
       allow list: if isRootAdmin();
     }
   }
